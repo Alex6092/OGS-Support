@@ -1,0 +1,54 @@
+:root {
+  --bg: #0f1013; --bg-2: #15171c; --card: #1a1c22; --border: #2a2d35;
+  --text: #d8d9dd; --muted: #9a9ca5; --heading: #f4f4f6;
+  --gold: #e0a63a; --gold-2: #f3c66b; --cyan: #38c6f0;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--gold-2); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border); }
+.top .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
+.top a { color: var(--muted); text-decoration: none; font-size: .92rem; }
+.top a:hover { color: var(--heading); }
+.top .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1rem; color: var(--heading); }
+.top .logo::before { content: ""; width: 12px; height: 12px; background: var(--gold); transform: rotate(45deg); }
+.top nav { margin-left: auto; display: flex; gap: 22px; }
+main { padding: 48px 0 64px; }
+h1 { margin: 10px 0 14px; font-size: clamp(1.8rem, 4.5vw, 2.6rem); line-height: 1.15; letter-spacing: -.015em; color: var(--heading); text-wrap: balance; }
+h2 { margin: 56px 0 12px; font-size: 1.5rem; color: var(--heading); }
+h3 { margin: 28px 0 8px; font-size: 1.1rem; color: var(--heading); }
+p, ul, ol { margin: 0 0 14px; }
+li { margin: 6px 0; }
+.lead { font-size: 1.1rem; color: var(--muted); max-width: 68ch; }
+.meta { font-size: .88rem; color: var(--muted); }
+b, strong { color: var(--heading); font-weight: 600; }
+code { padding: 1px 6px; border-radius: 5px; background: var(--card); border: 1px solid var(--border); font: .9em Consolas, "Cascadia Mono", monospace; color: var(--gold-2); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 20px 0; }
+.box { padding: 20px 22px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); }
+.box h3 { margin-top: 0; }
+.box > :last-child { margin-bottom: 0; }
+.note { padding: 14px 18px; border-left: 3px solid var(--cyan); background: var(--bg-2); border-radius: 0 10px 10px 0; margin: 20px 0; }
+.note > :last-child { margin-bottom: 0; }
+.table { overflow-x: auto; margin: 16px 0 20px; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); min-width: 170px; }
+th { color: var(--heading); font-weight: 600; background: var(--bg-2); }
+figure { margin: 20px 0 8px; }
+/* The graphs are wider than the text */
+.graph { display: block; margin: 0 0 12px calc((min(100vw - 48px, 1240px) - 100%) / -2); width: min(100vw - 48px, 1240px); }
+.graph img, .small a img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+.small .graph { margin-left: 0; width: min(100%, 640px); }
+figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: .9rem; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 8px; font: 600 .92rem "Segoe UI", Roboto, Arial, sans-serif; border: 1px solid var(--gold); background: var(--gold); color: #1b1406; cursor: pointer; text-decoration: none; }
+.btn:hover { background: var(--gold-2); }
+.btn:focus-visible, a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.article { display: flex; gap: 18px; align-items: flex-start; padding: 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-2); text-decoration: none; color: var(--text); margin: 16px 0; }
+.article:hover { border-color: var(--gold); }
+.article img { width: 56px; height: 56px; border-radius: 12px; flex: none; }
+.article b { display: block; font-size: 1.1rem; }
+.article span { color: var(--muted); font-size: .95rem; }
+footer { padding: 28px 0 44px; border-top: 1px solid var(--border); color: var(--muted); font-size: .85rem; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 640px) { .top nav a:not(:last-child) { display: none; } }

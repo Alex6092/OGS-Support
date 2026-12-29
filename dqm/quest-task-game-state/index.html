@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a quest task listen to your own Game State | OGS Support</title>
+<meta name="description" content="Dialogue & Quest Master: why the Wait switch value task does not react to a switch kept in your own component, and a quest task that does, in solo and in co-op.">
+<link rel="icon" href="../../assets/dqm.webp">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="../../">OGS Support</a>
+  <nav><a href="#steps">Steps</a><a href="#own-component">Your own component</a><a href="#which-event">Solo and co-op</a><a href="https://alex6092.github.io/OGS-Docs/dqm/">Documentation</a></nav>
+</div></header>
+
+<main><div class="wrap">
+  <span class="meta">Dialogue &amp; Quest Master 3.1 and later</span>
+  <h1>Make a quest task listen to your own Game State</h1>
+  <p class="lead">You keep a switch in a component of your Game State. You set it, its value is right, but the <b>Wait switch value</b> task of your quest never completes.</p>
+
+  <h2>Why nothing happens</h2>
+  <p>The built-in task listens to the <b>Dialogue Master Component of the player</b>. Your component keeps its own list of switches: setting a switch there does not change the one of the player, so the event of the task is not called. Two switches with the same name in two components are two different switches.</p>
+
+  <div class="choices">
+    <div class="box">
+      <h3>The switch belongs to the player</h3>
+      <p>You do not need a custom task. Set the switch on the player's component, and keep the built-in task:</p>
+      <p><b>Get Dialogue Master Component From Target</b> (your player character) &rarr; <b>Set Switch Value</b>.</p>
+      <p>The conditions of your dialogues read this component too.</p>
+    </div>
+    <div class="box">
+      <h3>The switch belongs to the whole game</h3>
+      <p>Keep it in the Game State, and make a small task that listens to it. This is what this page builds, with two Blueprints:</p>
+      <ul>
+        <li><code>BPC_GlobalState</code>: the component that holds the switches</li>
+        <li><code>DMT_WaitGlobalSwitch</code>: the quest task</li>
+      </ul>
+    </div>
+  </div>
+  <p>Do not change the built-in <code>DMT_WaitSwitchValueChange</code>: an update of the plugin would replace it.</p>
+
+  <h2 id="steps">1. The component</h2>
+  <p>You already have one? Go to <a href="#own-component">With your own component</a>.</p>
+  <ol>
+    <li>In <code>Content/GlobalSwitch</code>, create an <b>Actor Component</b> Blueprint named <code>BPC_GlobalState</code>. Use this folder and this name: the nodes that you copy refer to them.</li>
+    <li>In <b>Class Settings &gt; Interfaces</b>, add <b>Switch and Counter Prerequisites Interface</b>.</li>
+    <li>Add the variable <code>SwitchesOn</code>: type <b>Name</b>, as a <b>Set</b>.</li>
+    <li>Add the <b>Event Dispatcher</b> <code>OnGlobalSwitchChanged</code>, with two inputs: <code>SwitchName</code> (Name) and <code>Value</code> (Boolean).</li>
+    <li>Paste the nodes below in the Event Graph.</li>
+    <li>Open the function <b>getSwitchValue</b> (My Blueprint &gt; Interfaces) and make it return <code>SwitchesOn</code> &rarr; <b>Contains</b>, with the <b>Switch Name</b>, as in the second graph.</li>
+    <li>Compile, then add the component to your <b>Game State</b>.</li>
+  </ol>
+  <figure>
+    <a class="graph" href="component.webp" target="_blank"><img src="component.webp" width="2300" height="532" alt="Event Graph of BPC_GlobalState: Set Switch Value goes on only if the value changes, updates the list, then calls the dispatcher" loading="lazy"></a>
+    <figcaption><button class="btn" data-copy="BPC_GlobalState_EventGraph.txt">Copy the nodes</button> Event Graph of BPC_GlobalState <a href="https://blueprintue.com/blueprint/5gd78bjq/" target="_blank" rel="noopener">Move around it on blueprintUE</a></figcaption>
+  </figure>
+  <figure class="small">
+    <a class="graph" href="component-getswitchvalue.webp" target="_blank"><img src="component-getswitchvalue.webp" width="960" height="432" alt="Function getSwitchValue: returns whether the list Switches On contains the switch" loading="lazy"></a>
+    <figcaption>Function getSwitchValue, to make by hand <a href="https://blueprintue.com/blueprint/1huz-153/" target="_blank" rel="noopener">Move around it on blueprintUE</a></figcaption>
+  </figure>
+
+  <h2>2. The quest task</h2>
+  <ol>
+    <li>In the same folder, create a Blueprint with the parent class <b>Dialogue Master Task</b>, named <code>DMT_WaitGlobalSwitch</code>.</li>
+    <li>Add three variables:
+      <ul>
+        <li><code>SwitchName</code>: Name, <b>Instance Editable</b></li>
+        <li><code>ExpectedValue</code>: Boolean, <b>Instance Editable</b>, true by default</li>
+        <li><code>GlobalState</code>: <b>BPC_GlobalState</b>, Object Reference</li>
+      </ul>
+    </li>
+    <li>Paste the nodes below in the Event Graph, and compile.</li>
+    <li>Override <b>Get Description</b> to return the text of the task. Without it, fill <b>Description Override</b> on each task of your quests.</li>
+  </ol>
+  <figure>
+    <a class="graph" href="task-begin.webp" target="_blank"><img src="task-begin.webp" width="2130" height="752" alt="Begin Task: find the component on the Game State, keep it, bind the event" loading="lazy"></a>
+    <a class="graph" href="task-event-end.webp" target="_blank"><img src="task-event-end.webp" width="2460" height="592" alt="The event compares the name and the value, then completes the task. End Task unbinds the event" loading="lazy"></a>
+    <a class="graph" href="task-install.webp" target="_blank"><img src="task-install.webp" width="2000" height="592" alt="Install Member Listeners: check the current value of the switch once" loading="lazy"></a>
+    <figcaption><button class="btn" data-copy="DMT_WaitGlobalSwitch_EventGraph.txt">Copy the nodes</button> Event Graph of DMT_WaitGlobalSwitch, in one paste <a href="https://blueprintue.com/blueprint/ljmdhwvo/" target="_blank" rel="noopener">Move around it on blueprintUE</a></figcaption>
+  </figure>
+  <p>What it does, in the order of the comments of the graph:</p>
+  <ol>
+    <li><b>Begin Task</b> finds the component on the Game State and keeps it in a variable.</li>
+    <li>It binds an event to the dispatcher of the component.</li>
+    <li>When a switch changes, the event compares its name and its value. If both match, <b>Complete Task</b>.</li>
+    <li><b>End Task</b> removes the binding.</li>
+    <li><b>Install Member Listeners</b> checks the current value once. The switch may already be on when the task begins, and the event would then never come.</li>
+  </ol>
+  <p class="meta">blueprintUE shows the internal names of the events: BP_BeginTask is Begin Task, BP_EndTask is End Task.</p>
+
+  <h2>3. In your quest</h2>
+  <ol>
+    <li>Add <b>DMT_WaitGlobalSwitch</b> to a task list, and fill <b>Switch Name</b> and <b>Expected Value</b>.</li>
+    <li>To change the switch from any Blueprint: <b>Get Game State</b> &rarr; <b>Get Component by Class</b> (BPC_GlobalState) &rarr; <b>Set Switch Value</b>.</li>
+  </ol>
+
+  <h2 id="own-component">With your own component</h2>
+  <p>If you already have a component with the interface, keep it. Four things to do:</p>
+  <ol>
+    <li>Add an Event Dispatcher to it, with the name of the switch and its value. <b>Call it at the end of your Set Switch Value</b>, when the value has changed. This is the part that is easy to forget: without this call, no task can know.</li>
+    <li>In the task, give the variable <code>GlobalState</code> the type of your component.</li>
+    <li>Set it in Begin Task with the function that you already use to get your component. It replaces Get Component by Class.</li>
+    <li>Replace the two nodes <b>Bind Event</b> and <b>Unbind Event</b> with those of your dispatcher, and connect the red pin of the event to both.</li>
+  </ol>
+
+  <h2 id="which-event">Which event to use, in solo and in co-op</h2>
+  <p>Write your tasks this way from the start, even for a solo game: there is nothing to redo if you add co-op later.</p>
+  <div class="table"><table>
+    <thead><tr><th>The task listens to</th><th>Bind and unbind in</th><th>Complete with</th></tr></thead>
+    <tbody>
+      <tr><td><b>Something of a player</b>: their character, their inventory, their Dialogue Master Component</td><td><b>Install</b> and <b>Uninstall Member Listeners</b>, on the <b>Member</b> that they give you</td><td><b>Add</b> or <b>Set Task Completion For Member</b></td></tr>
+      <tr><td><b>Something common to everyone</b>: the Game State, a door, a boss</td><td><b>Begin Task</b> and <b>End Task</b>, only once. Check the current value in <b>Install Member Listeners</b></td><td><b>Complete Task</b>, and <b>Set Task Completion For Member</b> for the first check</td></tr>
+    </tbody>
+  </table></div>
+  <p>Install Member Listeners is called once in solo, with the component of the player. In a shared quest, it is called for each member of the team, and for a player who joins later. Uninstall Member Listeners is called when a member leaves, and when the task ends.</p>
+  <p>Do not bind something common to everyone in Install Member Listeners: Unreal keeps only one binding for the same event, and the first member who leaves would remove it for the whole team.</p>
+  <p>More in the documentation: <a href="https://alex6092.github.io/OGS-Docs/dqm/latest/quest-tasks.html">Quest tasks</a> and <a href="https://alex6092.github.io/OGS-Docs/dqm/latest/coop.html">Co-op</a>.</p>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li><b>Saves.</b> Dialogue &amp; Quest Master saves the quests, not your component: save <code>SwitchesOn</code> with your game. When you load, give the switches back before the quests, or with Set Switch Value.</li>
+    <li><b>Multiplayer.</b> Tasks run on the server: set the switches on the server. The component of this page is not replicated, so the clients do not see its switches.</li>
+    <li><b>Dialogue conditions.</b> They read the switches of the player or of the team, not those of your component.</li>
+    <li><b>Counters.</b> The interface has counters too. This page does not cover them, but the same method works.</li>
+  </ul>
+  <div class="note">
+    <p><b>What was tested.</b> Unreal Engine 5.5, with the version of the plugin in development; the example only uses functions that exist in 3.1. In solo: a switch turned on, a switch turned off, a switch already on, a save loaded in the middle, a switch of another name, a switch set on the player's component. In co-op, with two players and Each Member tasks: a player who joins later, a player who leaves.</p>
+  </div>
+</div></main>
+
+<footer><div class="wrap"><span>Overwhelmed Guy's Studio</span><a href="../../">All the answers</a></div></footer>
+
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (button) {
+  var label = button.textContent;
+  button.addEventListener('click', async function () {
+    try {
+      var answer = await fetch(button.dataset.copy);
+      if (!answer.ok) throw new Error(answer.status);
+      await navigator.clipboard.writeText(await answer.text());
+      button.textContent = 'Copied: paste it in the graph';
+    } catch (e) {
+      button.textContent = 'Not copied: use blueprintUE';
+    }
+    setTimeout(function () { button.textContent = label; }, 4000);
+  });
+});
+</script>
+</body>
+</html>
